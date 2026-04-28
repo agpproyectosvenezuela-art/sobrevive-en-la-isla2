@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sobrevive en la Isla — Reto de 30 días</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     PALETA TROPICAL (igual que el PPTX)
+     ============================================ */
+  :root {
+    --ocean: #0EA5E9;
+    --ocean-deep: #0369A1;
+    --midnight: #082F49;
+    --sand: #FEF3C7;
+    --sand-warm: #FDE68A;
+    --sand-dark: #F59E0B;
+    --palm: #16A34A;
+    --palm-dark: #14532D;
+    --palm-light: #86EFAC;
+    --sunset: #F97316;
+    --coral: #EF4444;
+    --coral-light: #FCA5A5;
+    --red: #DC2626;
+    --gold: #FBBF24;
+    --gold-deep: #D97706;
+    --white: #FFFFFF;
+    --cream: #FFFBEB;
+    --ink: #0F172A;
+    --ink-soft: #475569;
+    --shadow: rgba(8, 47, 73, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--ocean);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fondo tropical con gradiente cielo→mar */
+  body {
+    background:
+      radial-gradient(ellipse 80% 60% at 80% -20%, var(--gold) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 110%, var(--palm-dark) 0%, transparent 50%),
+      linear-gradient(180deg,
+        #7DD3FC 0%,
+        var(--ocean) 35%,
+        var(--ocean-deep) 100%);
+    background-attachment: fixed;
+  }
+
+  /* Olas decorativas en el fondo */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(95deg,
+        transparent 0px, transparent 60px,
+        rgba(255,255,255,0.04) 60px, rgba(255,255,255,0.04) 62px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bowlby { font-family: 'Bowlby One', system-ui; font-weight: 400; letter-spacing: 0.5px; }
+  .caveat { font-family: 'Caveat', cursive; }
+
+  /* ============================================
+     LAYOUT GENERAL
+     ============================================ */
+  .screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hidden { display: none !important; }
+
+  /* ============================================
+     PANTALLA DE INICIO
+     ============================================ */
+  #welcome-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .welcome-card {
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 48px 40px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 20px 60px var(--shadow), inset 0 0 0 4px var(--gold);
+    position: relative;
+    animation: cardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(0.85) translateY(40px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .palm-corner {
+    position: absolute;
+    font-size: 56px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  }
+  .palm-corner.tl { top: -28px; left: -10px; transform: rotate(-25deg); }
+  .palm-corner.tr { top: -28px; right: -10px; transform: rotate(25deg) scaleX(-1); }
+
+  .welcome-eyebrow {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--midnight);
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .welcome-title {
+    font-size: clamp(38px, 7vw, 64px);
+    line-height: 0.95;
+    color: var(--midnight);
+    margin-bottom: 8px;
+    text-shadow: 3px 3px 0 var(--gold);
+  }
+
+  .welcome-emoji-row {
+    font-size: 48px;
+    margin: 16px 0 24px;
+    letter-spacing: 4px;
+  }
+
+  .welcome-desc {
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .welcome-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .welcome-stat {
+    background: var(--white);
+    border: 3px solid var(--ocean);
+    border-radius: 16px;
+    padding: 12px 6px;
+  }
+  .welcome-stat-num { font-family: 'Bowlby One', system-ui; font-size: 28px; color: var(--ocean-deep); line-height: 1; }
+  .welcome-stat-lbl { font-size: 11px; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  .name-input {
+    width: 100%;
+    padding: 18px 20px;
+    border: 3px solid var(--ocean);
+    border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--midnight);
+    background: var(--white);
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .name-input:focus {
+    outline: none;
+    border-color: var(--sunset);
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: 'Bowlby One', system-ui;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .btn:active { transform: translateY(2px) scale(0.98); }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(180deg, var(--sunset) 0%, #EA580C 100%);
+    color: var(--white);
+    font-size: 22px;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 6px 0 #C2410C, 0 8px 16px rgba(0,0,0,0.2);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #C2410C, 0 10px 20px rgba(0,0,0,0.25); }
+  .btn-primary:active { box-shadow: 0 2px 0 #C2410C, 0 4px 8px rgba(0,0,0,0.2); }
+
+  .btn-secondary {
+    width: 100%;
+    background: var(--white);
+    color: var(--ocean-deep);
+    font-size: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid var(--ocean-deep);
+    margin-top: 12px;
+  }
+  .btn-secondary:hover { background: var(--ocean-deep); color: white; }
+
+  /* ============================================
+     PANTALLA DEL JUEGO
+     ============================================ */
+  #game-screen { gap: 14px; max-width: 1280px; margin: 0 auto; width: 100%; }
+
+  .game-header {
+    background: var(--midnight);
+    border-radius: 20px;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 6px 20px var(--shadow);
+    color: var(--white);
+  }
+
+  .day-badge {
+    background: var(--gold);
+    color: var(--midnight);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 28px;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15), 0 0 0 4px var(--white), 0 0 0 6px var(--gold);
+  }
+
+  .header-info { display: flex; flex-direction: column; gap: 2px; }
+  .header-info .lbl { font-size: 11px; color: var(--gold); letter-spacing: 2px; font-weight: 800; text-transform: uppercase; }
+  .header-info .player-name { font-family: 'Bowlby One', system-ui; font-size: 22px; line-height: 1.1; }
+
+  .savings-pill {
+    background: linear-gradient(135deg, var(--palm-light) 0%, var(--palm) 100%);
+    color: var(--midnight);
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 18px;
+    box-shadow: 0 4px 0 var(--palm-dark);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .savings-pill .savings-lbl { font-size: 10px; opacity: 0.7; letter-spacing: 1.5px; }
+
+  /* Barra de progreso de 30 días */
+  .progress-track {
+    background: rgba(255,255,255,0.92);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 16px var(--shadow);
+    overflow-x: auto;
+  }
+  .progress-track-inner {
+    display: grid;
+    grid-template-columns: repeat(30, 1fr);
+    gap: 4px;
+    min-width: 600px;
+  }
+  .progress-cell {
+    aspect-ratio: 1;
+    background: #E2E8F0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 11px;
+    color: var(--ink-soft);
+    transition: all 0.3s;
+    position: relative;
+  }
+  .progress-cell.current {
+    background: var(--midnight);
+    color: var(--gold);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 3px var(--gold);
+    z-index: 1;
+  }
+  .progress-cell.exc { background: var(--palm); color: var(--white); }
+  .progress-cell.est { background: var(--sand-dark); color: var(--white); }
+  .progress-cell.cri { background: var(--coral); color: var(--white); }
+
+  /* Banner del escenario */
+  .scenario-banner {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--sand-warm) 100%);
+    border-radius: 20px;
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+    align-items: center;
+    box-shadow: 0 6px 20px var(--shadow), inset 0 0 0 3px var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  .scenario-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(217, 119, 6, 0.04) 20px, rgba(217, 119, 6, 0.04) 22px);
+    pointer-events: none;
+  }
+  .scenario-emoji {
+    font-size: 64px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    animation: bobble 2.5s ease-in-out infinite;
+  }
+  @keyframes bobble {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  .scenario-text { position: relative; z-index: 1; }
+  .scenario-eyebrow {
+    font-size: 11px;
+    color: var(--gold-deep);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .scenario-title {
+    font-size: clamp(22px, 3vw, 32px);
+    color: var(--midnight);
+    line-height: 1.05;
+    margin-top: 2px;
+  }
+  .scenario-msg {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Layout principal: tiendas + mochila */
+  .game-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 14px;
+  }
+  @media (max-width: 920px) {
+    .game-body { grid-template-columns: 1fr; }
+  }
+
+  .shops-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .shops-area { grid-template-columns: 1fr; }
+  }
+
+  .shop-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 6px 20px var(--shadow);
+    border-top: 6px solid;
+  }
+  .shop-card.needs { border-color: var(--palm); }
+  .shop-card.wants { border-color: var(--coral); }
+
+  .shop-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed #E2E8F0;
+  }
+  .shop-emoji { font-size: 28px; }
+  .shop-title-block { flex: 1; }
+  .shop-title { font-family: 'Bowlby One', system-ui; font-size: 18px; line-height: 1.05; }
+  .shop-card.needs .shop-title { color: var(--palm-dark); }
+  .shop-card.wants .shop-title { color: var(--coral); }
+  .shop-subtitle { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+
+  .item-tile {
+    background: var(--cream);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .shop-card.needs .item-tile { border-color: rgba(22, 163, 74, 0.2); }
+  .shop-card.wants .item-tile { border-color: rgba(239, 68, 68, 0.2); }
+  .item-tile:hover { transform: translateY(-3px); box-shadow: 0 6px 12px var(--shadow); }
+  .item-tile:active { transform: translateY(0) scale(0.95); }
+
+  .item-tile.selected { background: var(--gold); border-color: var(--gold-deep); }
+  .item-tile.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--midnight);
+    color: var(--gold);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 13px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .item-tile.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .item-tile.disabled:hover { transform: none; box-shadow: none; }
+
+  .item-emoji { font-size: 32px; line-height: 1; margin-bottom: 4px; }
+  .item-name { font-size: 11px; font-weight: 800; color: var(--midnight); line-height: 1.1; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+  .item-price {
+    display: inline-block;
+    background: var(--midnight);
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .shop-card.needs .item-price { background: var(--palm); color: white; }
+  .shop-card.wants .item-price { background: var(--coral); color: white; }
+  .item-tile.selected .item-price { background: var(--midnight); color: var(--gold); }
+
+  /* Sidebar: Mochila + Billetera */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+
+  .wallet {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+    border-radius: 20px;
+    padding: 16px;
+    color: var(--midnight);
+    box-shadow: 0 6px 20px var(--shadow), inset 0 -6px 0 rgba(0,0,0,0.15);
+  }
+  .wallet-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 14px;
+    margin-bottom: 12px;
+    letter-spacing: 1.5px;
+  }
+  .wallet-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+  }
+  .wallet-row .lbl { font-size: 12px; font-weight: 700; opacity: 0.85; }
+  .wallet-row .val { font-family: 'Bowlby One', system-ui; font-size: 20px; }
+  .wallet-divider {
+    height: 2px;
+    background: var(--midnight);
+    opacity: 0.3;
+    margin: 6px 0;
+  }
+  .wallet-total {
+    background: var(--midnight);
+    color: var(--gold);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .wallet-total .lbl { font-size: 11px; letter-spacing: 2px; font-weight: 800; opacity: 0.8; }
+  .wallet-total .val { font-family: 'Bowlby One', system-ui; font-size: 32px; line-height: 1; margin-top: 2px; }
+  .wallet-total.over .val { color: var(--coral-light); }
+
+  .wallet.shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .backpack {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 6px 20px var(--shadow);
+    border-top: 6px solid var(--midnight);
+    flex: 1;
+    min-height: 200px;
+  }
+  .backpack-header {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 14px;
+    color: var(--midnight);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #E2E8F0;
+  }
+  .backpack-empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-style: italic;
+    padding: 24px 8px;
+    font-size: 13px;
+  }
+  .backpack-list { display: flex; flex-direction: column; gap: 6px; }
+  .backpack-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    background: var(--cream);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border-left: 4px solid;
+    animation: itemIn 0.3s ease-out;
+  }
+  @keyframes itemIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .backpack-item.N { border-left-color: var(--palm); }
+  .backpack-item.D { border-left-color: var(--coral); }
+  .backpack-item .e { font-size: 22px; }
+  .backpack-item .n { font-size: 13px; font-weight: 800; color: var(--midnight); }
+  .backpack-item .p { font-family: 'Bowlby One', system-ui; font-size: 14px; }
+  .backpack-item.N .p { color: var(--palm); }
+  .backpack-item.D .p { color: var(--coral); }
+  .backpack-item .x {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 18px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .backpack-item .x:hover { background: var(--coral); color: white; }
+
+  /* Botón terminar día */
+  .end-day-btn {
+    width: 100%;
+    padding: 22px;
+    font-size: 24px;
+    background: linear-gradient(180deg, var(--palm) 0%, var(--palm-dark) 100%);
+    color: white;
+    border-radius: 18px;
+    box-shadow: 0 6px 0 var(--palm-dark), 0 10px 20px rgba(20, 83, 45, 0.4);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .end-day-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 var(--palm-dark), 0 12px 24px rgba(20, 83, 45, 0.5);
+  }
+  .end-day-btn:active { box-shadow: 0 2px 0 var(--palm-dark), 0 4px 8px rgba(20, 83, 45, 0.3); }
+  .end-day-btn:disabled {
+    background: #94A3B8;
+    box-shadow: 0 6px 0 #64748B;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+  .end-day-btn:disabled:hover { transform: none; }
+
+  /* ============================================
+     MODAL DE RESULTADO
+     ============================================ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 47, 73, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    animation: overlayIn 0.3s ease-out;
+  }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-card {
+    background: var(--white);
+    border-radius: 32px;
+    padding: 40px 32px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    position: relative;
+    animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.6) rotate(-5deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  .modal-icon {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    margin: 0 auto 16px;
+    color: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .modal-icon.exc { background: linear-gradient(135deg, var(--palm-light), var(--palm)); animation: iconBounce 0.7s 0.2s both; }
+  .modal-icon.est { background: linear-gradient(135deg, var(--sand-warm), var(--sand-dark)); animation: iconWobble 0.7s 0.2s both; }
+  .modal-icon.cri { background: linear-gradient(135deg, var(--coral-light), var(--red)); animation: iconShake 0.7s 0.2s both; }
+  @keyframes iconBounce {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.3); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+  @keyframes iconWobble {
+    0% { transform: rotate(-15deg) scale(0); }
+    50% { transform: rotate(15deg) scale(1.1); }
+    100% { transform: rotate(0) scale(1); }
+  }
+  @keyframes iconShake {
+    0% { transform: scale(0); }
+    25% { transform: scale(1.2) translateX(-10px); }
+    50% { transform: scale(1.1) translateX(10px); }
+    75% { transform: scale(1.05) translateX(-5px); }
+    100% { transform: scale(1) translateX(0); }
+  }
+
+  .modal-eyebrow {
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .modal-title {
+    font-size: 44px;
+    line-height: 1;
+    margin: 4px 0 12px;
+  }
+  .modal-title.exc { color: var(--palm); }
+  .modal-title.est { color: var(--sand-dark); }
+  .modal-title.cri { color: var(--coral); }
+
+  .modal-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--cream);
+    border-radius: 16px;
+  }
+  .modal-stat .lbl { font-size: 10px; color: var(--ink-soft); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .modal-stat .val { font-family: 'Bowlby One', system-ui; font-size: 22px; line-height: 1.1; margin-top: 2px; color: var(--midnight); }
+  .modal-stat .val.gain { color: var(--palm); }
+  .modal-stat .val.loss { color: var(--coral); }
+
+  .modal-msg {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.5;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding: 0 8px;
+  }
+
+  .modal-next-btn {
+    background: linear-gradient(180deg, var(--ocean) 0%, var(--ocean-deep) 100%);
+    color: white;
+    width: 100%;
+    padding: 18px;
+    font-size: 18px;
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--ocean-deep);
+    letter-spacing: 1.5px;
+  }
+  .modal-next-btn:hover { transform: translateY(-2px); }
+
+  /* Confetti para EXCELENTE */
+  .confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 12px;
+    height: 18px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* X gigante para CRITICO */
+  .crit-x-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: critFlash 0.6s;
+  }
+  .crit-x-overlay::after {
+    content: '✕';
+    font-family: 'Bowlby One', system-ui;
+    font-size: clamp(200px, 40vw, 400px);
+    color: var(--red);
+    opacity: 0.4;
+    text-shadow: 0 0 60px rgba(220, 38, 38, 0.6);
+    animation: critPulse 0.6s;
+  }
+  @keyframes critFlash {
+    0%, 100% { opacity: 0; }
+    20% { opacity: 1; }
+  }
+  @keyframes critPulse {
+    0% { transform: scale(0.5) rotate(-30deg); }
+    100% { transform: scale(1.2) rotate(0); }
+  }
+
+  body.shake-screen { animation: bodyShake 0.4s; }
+  @keyframes bodyShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* ============================================
+     PANTALLA FINAL
+     ============================================ */
+  #final-screen {
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+
+  .final-card {
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 40px 32px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px var(--shadow);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .trophy {
+    font-size: 96px;
+    margin-bottom: 12px;
+    animation: trophyRotate 2s ease-in-out infinite;
+    display: inline-block;
+  }
+  @keyframes trophyRotate {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .final-title {
+    font-size: clamp(36px, 6vw, 56px);
+    color: var(--midnight);
+    line-height: 0.95;
+    text-shadow: 3px 3px 0 var(--gold);
+    margin-bottom: 16px;
+  }
+  .final-title.fail {
+    color: var(--coral);
+    text-shadow: 3px 3px 0 var(--midnight);
+  }
+
+  .final-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 24px 0;
+  }
+  @media (max-width: 540px) { .final-stats { grid-template-columns: repeat(2, 1fr); } }
+  .final-stat {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 8px;
+    border-top: 5px solid;
+  }
+  .final-stat.exc { border-color: var(--palm); }
+  .final-stat.est { border-color: var(--sand-dark); }
+  .final-stat.cri { border-color: var(--coral); }
+  .final-stat.gold { border-color: var(--gold-deep); }
+  .final-stat-num { font-family: 'Bowlby One', system-ui; font-size: 36px; line-height: 1; }
+  .final-stat.exc .final-stat-num { color: var(--palm); }
+  .final-stat.est .final-stat-num { color: var(--sand-dark); }
+  .final-stat.cri .final-stat-num { color: var(--coral); }
+  .final-stat.gold .final-stat-num { color: var(--gold-deep); }
+  .final-stat-lbl { font-size: 10px; color: var(--ink-soft); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* Tabla de líderes */
+  .leaderboard-card {
+    background: var(--midnight);
+    border-radius: 24px;
+    padding: 24px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px var(--shadow);
+    color: white;
+  }
+  .leaderboard-title {
+    font-size: 28px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .leaderboard-sub { text-align: center; font-size: 12px; color: rgba(255,255,255,0.6); letter-spacing: 2px; font-weight: 800; text-transform: uppercase; margin-bottom: 16px; }
+
+  .leaderboard-list { display: flex; flex-direction: column; gap: 6px; }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 50px 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    background: rgba(255,255,255,0.06);
+    padding: 12px 14px;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .lb-row.me { background: rgba(251, 191, 36, 0.18); box-shadow: inset 0 0 0 2px var(--gold); }
+  .lb-row:hover { background: rgba(255,255,255,0.12); }
+  .lb-rank {
+    font-family: 'Bowlby One', system-ui;
+    font-size: 22px;
+    color: var(--gold);
+    text-align: center;
+  }
+  .lb-row:nth-child(1) .lb-rank { font-size: 28px; }
+  .lb-name { font-weight: 800; font-size: 16px; }
+  .lb-veredictos { font-size: 11px; color: rgba(255,255,255,0.6); display: flex; gap: 8px; }
+  .lb-score {
+    font-family: 'Bowlby One', system-ui;
+    font-size: 22px;
+    color: var(--palm-light);
+    text-align: right;
+  }
+  .lb-score .unit { font-size: 12px; opacity: 0.6; }
+
+  .lb-empty { text-align: center; padding: 24px; color: rgba(255,255,255,0.5); font-style: italic; }
+
+  .final-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .reset-btn {
+    background: var(--coral);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: 0 4px 0 var(--red);
+  }
+  .play-again-btn {
+    background: var(--sunset);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: 0 4px 0 #C2410C;
+  }
+
+  /* Toast notifications */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--midnight);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 100px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    z-index: 300;
+    font-weight: 700;
+    font-size: 14px;
+    animation: toastIn 0.3s ease-out;
+  }
+  @keyframes toastIn {
+    from { transform: translate(-50%, -20px); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
+  }
+  .toast.fade { animation: toastOut 0.3s ease-in forwards; }
+  @keyframes toastOut {
+    to { transform: translate(-50%, -20px); opacity: 0; }
+  }
+
+  /* ============================================
+     PANTALLA DE SETUP DE JUGADORES
+     ============================================ */
+  #setup-screen { align-items: center; justify-content: center; }
+  .setup-card {
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 36px 32px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 20px 60px var(--shadow), inset 0 0 0 4px var(--gold);
+    animation: cardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .setup-title {
+    font-size: clamp(28px, 5vw, 40px);
+    color: var(--midnight);
+    line-height: 0.95;
+    text-shadow: 2px 2px 0 var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .setup-sub {
+    text-align: center;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .player-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .player-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    gap: 8px;
+    align-items: center;
+    background: var(--white);
+    padding: 6px 10px;
+    border-radius: 14px;
+    border: 2px solid var(--ocean);
+    transition: all 0.2s;
+  }
+  .player-row:focus-within { border-color: var(--sunset); box-shadow: 0 0 0 4px rgba(249,115,22,0.15); }
+  .player-num {
+    font-family: 'Bowlby One', system-ui;
+    color: var(--gold-deep);
+    font-size: 18px;
+    text-align: center;
+  }
+  .player-row input {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--midnight);
+    width: 100%;
+  }
+  .player-row .remove {
+    background: transparent;
+    border: none;
+    color: var(--coral);
+    font-size: 22px;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .player-row .remove:hover { background: var(--coral); color: white; }
+  .player-row .remove:disabled { opacity: 0.2; cursor: not-allowed; }
+
+  .add-player-btn {
+    width: 100%;
+    background: var(--white);
+    border: 2px dashed var(--ocean);
+    color: var(--ocean-deep);
+    padding: 12px;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .add-player-btn:hover { background: var(--ocean); color: white; border-style: solid; }
+  .add-player-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .setup-counter {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .setup-counter b { color: var(--palm); font-family: 'Bowlby One', system-ui; font-size: 18px; }
+  .setup-counter.warn b { color: var(--coral); }
+
+  /* ============================================
+     PANTALLA DE TORNEO (lobby entre rondas)
+     ============================================ */
+  #tournament-screen { padding-top: 30px; align-items: center; }
+  .tour-card {
+    background: var(--cream);
+    border-radius: 28px;
+    padding: 28px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px var(--shadow);
+    margin-bottom: 20px;
+  }
+  .tour-eyebrow {
+    text-align: center;
+    background: var(--gold);
+    color: var(--midnight);
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .tour-card-header { text-align: center; margin-bottom: 20px; }
+  .tour-title {
+    font-size: clamp(28px, 4.5vw, 40px);
+    color: var(--midnight);
+    line-height: 1;
+    text-shadow: 2px 2px 0 var(--gold);
+    margin-top: 8px;
+  }
+
+  .next-up {
+    background: linear-gradient(135deg, var(--sunset) 0%, var(--coral) 100%);
+    color: white;
+    padding: 18px 24px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+    animation: nextPulse 2s ease-in-out infinite;
+  }
+  @keyframes nextPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+  .next-up-lbl { font-size: 11px; letter-spacing: 3px; font-weight: 800; opacity: 0.9; }
+  .next-up-name { font-family: 'Bowlby One', system-ui; font-size: clamp(28px, 4vw, 38px); line-height: 1; margin: 4px 0 12px; }
+  .next-up-btn {
+    background: var(--white);
+    color: var(--coral);
+    padding: 14px 32px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    transition: all 0.15s;
+  }
+  .next-up-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
+  .next-up-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+
+  .tour-list-title {
+    font-family: 'Bowlby One', system-ui;
+    color: var(--midnight);
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    margin: 16px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #E2E8F0;
+  }
+
+  .tour-roster { display: flex; flex-direction: column; gap: 6px; }
+  .tour-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    background: var(--white);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border-left: 5px solid #CBD5E1;
+    transition: all 0.2s;
+  }
+  .tour-row.next { border-left-color: var(--sunset); background: #FFF7ED; }
+  .tour-row.done { border-left-color: var(--palm); }
+  .tour-row.playing { border-left-color: var(--gold); background: #FEFCE8; }
+  .tour-row .rank {
+    font-family: 'Bowlby One', system-ui;
+    font-size: 18px;
+    color: var(--gold-deep);
+    width: 28px;
+    text-align: center;
+  }
+  .tour-row .who { font-weight: 800; color: var(--midnight); font-size: 15px; }
+  .tour-row .progress { font-size: 11px; color: var(--ink-soft); font-weight: 700; }
+  .tour-row .veredictos { display: flex; gap: 6px; font-size: 11px; }
+  .tour-row .veredictos span { background: var(--cream); padding: 2px 6px; border-radius: 6px; font-weight: 800; }
+  .tour-row .score {
+    font-family: 'Bowlby One', system-ui;
+    font-size: 18px;
+    color: var(--palm-dark);
+    text-align: right;
+  }
+  .tour-row.pending .score { color: #94A3B8; }
+  .tour-row .pending-lbl { font-size: 10px; color: #94A3B8; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .game-tour-strip {
+    background: var(--midnight);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .game-tour-strip .lbl { letter-spacing: 2px; color: var(--gold); font-weight: 800; }
+  .game-tour-strip .v { font-family: 'Bowlby One', system-ui; font-size: 14px; }
+
+  /* ============================================
+     PODIO FINAL
+     ============================================ */
+  #podium-screen { padding-top: 20px; align-items: center; }
+  .podium-card {
+    background: linear-gradient(180deg, var(--midnight) 0%, var(--ocean-deep) 100%);
+    border-radius: 32px;
+    padding: 32px 24px 24px;
+    max-width: 760px;
+    width: 100%;
+    color: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .podium-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(251, 191, 36, 0.25) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .podium-eyebrow {
+    background: var(--gold);
+    color: var(--midnight);
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .podium-title {
+    font-size: clamp(36px, 6vw, 56px);
+    color: var(--gold);
+    line-height: 1;
+    margin: 12px 0 4px;
+    text-shadow: 4px 4px 0 var(--midnight);
+    position: relative;
+  }
+  .podium-winner {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(40px, 6vw, 56px);
+    font-weight: 700;
+    color: white;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .podium-winner::before { content: '🏆 '; }
+  .podium-winner::after { content: ' 🏆'; }
+
+  .podium-stage {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 8px;
+    align-items: end;
+    margin: 24px 0 16px;
+    position: relative;
+  }
+  .podium-step {
+    border-radius: 16px 16px 0 0;
+    padding: 14px 8px;
+    text-align: center;
+    color: var(--midnight);
+    position: relative;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,0.18);
+    animation: podiumRise 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes podiumRise {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .podium-step.gold {
+    background: linear-gradient(180deg, #FCD34D 0%, var(--gold-deep) 100%);
+    height: 200px;
+    animation-delay: 0.6s;
+  }
+  .podium-step.silver {
+    background: linear-gradient(180deg, #E5E7EB 0%, #9CA3AF 100%);
+    height: 160px;
+    animation-delay: 0.3s;
+  }
+  .podium-step.bronze {
+    background: linear-gradient(180deg, #FCD9B6 0%, #B45309 100%);
+    height: 130px;
+    animation-delay: 0s;
+  }
+  .podium-medal {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+  }
+  .podium-step.gold .podium-medal { font-size: 56px; }
+  .podium-step .who {
+    font-family: 'Bowlby One', system-ui;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--midnight);
+    word-break: break-word;
+  }
+  .podium-step.gold .who { font-size: 20px; }
+  .podium-step .pts {
+    font-family: 'Bowlby One', system-ui;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .podium-step .pts span { display: block; font-size: 22px; line-height: 1; }
+  .podium-step.gold .pts span { font-size: 28px; }
+
+  .podium-rest {
+    background: rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .podium-rest-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 14px;
+  }
+  .podium-rest-row:last-child { border-bottom: none; }
+  .podium-rest-row .r { font-family: 'Bowlby One', system-ui; color: var(--gold); text-align: center; }
+  .podium-rest-row .n { font-weight: 800; }
+  .podium-rest-row .s { font-family: 'Bowlby One', system-ui; color: var(--palm-light); }
+
+  .podium-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  .new-tour-btn {
+    background: var(--sunset);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Bowlby One', system-ui;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 4px 0 #C2410C;
+    transition: all 0.15s;
+  }
+  .new-tour-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #C2410C; }
+  .new-tour-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #C2410C; }
+
+  /* Fanfare/fireworks for podium */
+  .firework {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 200;
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================
+     PANTALLA DE INICIO
+     ========================================= -->
+<div id="welcome-screen" class="screen">
+  <div class="welcome-card">
+    <span class="palm-corner tl">🌴</span>
+    <span class="palm-corner tr">🌴</span>
+    <div class="welcome-eyebrow">Torneo de Educación Financiera</div>
+    <h1 class="welcome-title bowlby">SOBREVIVE<br>EN LA ISLA</h1>
+    <div class="welcome-emoji-row">🏝️ ⛵ 🏆 🐚 🌊</div>
+    <p class="welcome-desc">
+      <b>5 o más jugadores</b> compiten por sobrevivir 30 días en la isla.
+      Cada uno gestiona <b>$15 al día</b> entre necesidades y deseos.
+      Al final de las 30 jornadas, ¡un único campeón se lleva el trofeo!
+    </p>
+    <div class="welcome-stats">
+      <div class="welcome-stat"><div class="welcome-stat-num">5+</div><div class="welcome-stat-lbl">Jugadores</div></div>
+      <div class="welcome-stat"><div class="welcome-stat-num">30</div><div class="welcome-stat-lbl">Días</div></div>
+      <div class="welcome-stat"><div class="welcome-stat-num">🏆</div><div class="welcome-stat-lbl">1 Ganador</div></div>
+    </div>
+    <button class="btn btn-primary" id="new-tour-btn">⚔️ NUEVO TORNEO</button>
+    <button class="btn btn-secondary" id="continue-tour-btn" style="display:none;">↻ Continuar torneo en curso</button>
+  </div>
+</div>
+
+<!-- =========================================
+     PANTALLA DE SETUP DE JUGADORES
+     ========================================= -->
+<div id="setup-screen" class="screen hidden">
+  <div class="setup-card">
+    <h1 class="setup-title bowlby">CONFIGURA EL TORNEO</h1>
+    <p class="setup-sub">Añade los nombres de los jugadores (mínimo 5, máximo 10)</p>
+    <div class="player-rows" id="player-rows"></div>
+    <button class="add-player-btn" id="add-player-btn">+ Añadir jugador</button>
+    <div class="setup-counter" id="setup-counter">Jugadores: <b>0</b> / 5 mínimo</div>
+    <button class="btn btn-primary" id="start-tour-btn" disabled style="opacity:0.5;cursor:not-allowed;">¡EMPEZAR TORNEO!</button>
+    <button class="btn btn-secondary" id="back-to-welcome">← Volver</button>
+  </div>
+</div>
+
+<!-- =========================================
+     PANTALLA DE TORNEO (lobby entre rondas)
+     ========================================= -->
+<div id="tournament-screen" class="screen hidden">
+  <div class="tour-card">
+    <div class="tour-card-header">
+      <span class="tour-eyebrow">Torneo en curso</span>
+      <h1 class="tour-title bowlby">RANKING ACTUAL</h1>
+    </div>
+    <div id="next-up-block"></div>
+    <div class="tour-list-title">📋 Todos los jugadores</div>
+    <div class="tour-roster" id="tour-roster"></div>
+  </div>
+</div>
+
+<!-- =========================================
+     PANTALLA DEL JUEGO
+     ========================================= -->
+<div id="game-screen" class="screen hidden">
+  <div class="game-tour-strip">
+    <span class="lbl">⚔️ TORNEO</span>
+    <span>Turno de <span class="v" id="ts-name">—</span></span>
+    <span>Jugador <span class="v" id="ts-pidx">1</span>/<span class="v" id="ts-ptot">5</span></span>
+    <span>Posición <span class="v" id="ts-rank">—</span></span>
+  </div>
+  <div class="game-header">
+    <div class="day-badge bowlby" id="day-badge">1</div>
+    <div class="header-info">
+      <div class="lbl">Día <span id="day-num">1</span> / 30  ·  Náufrago</div>
+      <div class="player-name" id="display-name">—</div>
+    </div>
+    <div class="savings-pill">
+      <div>
+        <div class="savings-lbl">AHORRO</div>
+        <div>$<span id="savings">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-track-inner" id="progress-track"></div>
+  </div>
+
+  <div class="scenario-banner">
+    <div class="scenario-emoji" id="scen-emoji">🌊</div>
+    <div class="scenario-text">
+      <div class="scenario-eyebrow">Escenario del día</div>
+      <h2 class="scenario-title bowlby" id="scen-title">La llegada a la isla</h2>
+      <div class="scenario-msg" id="scen-msg">Decide qué comprar para sobrevivir hoy.</div>
+    </div>
+  </div>
+
+  <div class="game-body">
+    <div class="shops-area">
+      <div class="shop-card needs">
+        <div class="shop-header">
+          <div class="shop-emoji">🟢</div>
+          <div class="shop-title-block">
+            <div class="shop-title">NECESIDADES</div>
+            <div class="shop-subtitle">Te mantienen vivo</div>
+          </div>
+        </div>
+        <div class="item-grid" id="needs-grid"></div>
+      </div>
+
+      <div class="shop-card wants">
+        <div class="shop-header">
+          <div class="shop-emoji">🔴</div>
+          <div class="shop-title-block">
+            <div class="shop-title">DESEOS</div>
+            <div class="shop-subtitle">Solo si te alcanza</div>
+          </div>
+        </div>
+        <div class="item-grid" id="wants-grid"></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="wallet" id="wallet">
+        <div class="wallet-header">💰 BILLETERA</div>
+        <div class="wallet-row">
+          <span class="lbl">Hoy tienes</span>
+          <span class="val">$<span id="budget-today">15</span></span>
+        </div>
+        <div class="wallet-row">
+          <span class="lbl">+ Ahorro previo</span>
+          <span class="val">$<span id="prev-savings">0</span></span>
+        </div>
+        <div class="wallet-divider"></div>
+        <div class="wallet-row">
+          <span class="lbl">Gastado</span>
+          <span class="val" style="color:var(--red);">−$<span id="spent">0</span></span>
+        </div>
+        <div class="wallet-total" id="wallet-total">
+          <div class="lbl">DISPONIBLE</div>
+          <div class="val">$<span id="remaining">15</span></div>
+        </div>
+      </div>
+
+      <div class="backpack">
+        <div class="backpack-header">🎒 TU MOCHILA</div>
+        <div id="backpack-content">
+          <div class="backpack-empty">Aún no has comprado nada.<br>¡Toca un item para añadirlo!</div>
+        </div>
+      </div>
+
+      <button class="btn end-day-btn" id="end-day-btn">TERMINAR DÍA</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     MODAL DE RESULTADO
+     ========================================= -->
+<div id="result-modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-icon" id="modal-icon">🎉</div>
+    <div class="modal-eyebrow" id="modal-eyebrow">Resultado del día 1</div>
+    <h2 class="modal-title bowlby" id="modal-title">¡EXCELENTE!</h2>
+    <div class="modal-stats-row">
+      <div class="modal-stat">
+        <div class="lbl">Gastado</div>
+        <div class="val" id="ms-spent">$0</div>
+      </div>
+      <div class="modal-stat">
+        <div class="lbl">Necesidades</div>
+        <div class="val" id="ms-needs">0</div>
+      </div>
+      <div class="modal-stat">
+        <div class="lbl">Sobra hoy</div>
+        <div class="val" id="ms-saved">$0</div>
+      </div>
+    </div>
+    <p class="modal-msg" id="modal-msg">¡Empezaste con lo esencial!</p>
+    <button class="btn modal-next-btn" id="modal-next">Día siguiente →</button>
+  </div>
+</div>
+
+<!-- =========================================
+     PANTALLA DE PODIO FINAL
+     ========================================= -->
+<div id="podium-screen" class="screen hidden">
+  <div class="podium-card">
+    <div class="podium-eyebrow">Torneo finalizado</div>
+    <h1 class="podium-title bowlby">¡HAY GANADOR!</h1>
+    <div class="podium-winner caveat" id="podium-winner-name">—</div>
+
+    <div class="podium-stage" id="podium-stage"></div>
+
+    <div class="podium-rest" id="podium-rest"></div>
+
+    <div class="podium-actions">
+      <button class="btn new-tour-btn" id="new-tour-restart">🔄 Nuevo torneo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   DATOS DEL JUEGO
+   ============================================ */
+const NECESIDADES = [
+  { e:'💧', n:'Agua',         p:3 },
+  { e:'🍎', n:'Frutas',       p:4 },
+  { e:'🐟', n:'Pescado',      p:4 },
+  { e:'🔥', n:'Fuego',        p:2 },
+  { e:'🛖', n:'Refugio',      p:5 },
+  { e:'🩹', n:'Botiquín',     p:4 },
+  { e:'🔪', n:'Cuchillo',     p:3 },
+  { e:'🧥', n:'Manta',        p:3 },
+  { e:'🔦', n:'Linterna',     p:4 },
+  { e:'🧭', n:'Brújula',      p:5 },
+  { e:'🥾', n:'Botas',        p:4 },
+  { e:'☂️', n:'Capa lluvia',  p:3 },
+  { e:'🧴', n:'Repelente',    p:2 },
+];
+const DESEOS = [
+  { e:'📶', n:'WiFi',         p:8 },
+  { e:'🎮', n:'Consola',      p:10 },
+  { e:'🍦', n:'Helado',       p:3 },
+  { e:'🎸', n:'Guitarra',     p:7 },
+  { e:'🎲', n:'Juego mesa',   p:5 },
+  { e:'📷', n:'Cámara',       p:9 },
+  { e:'🍕', n:'Pizza',        p:6 },
+  { e:'🧸', n:'Peluche',      p:4 },
+  { e:'🎨', n:'Pinturas',     p:5 },
+  { e:'🍿', n:'Palomitas',    p:3 },
+  { e:'📚', n:'Cómic',        p:4 },
+  { e:'🏐', n:'Pelota',       p:5 },
+  { e:'🕹️', n:'Joystick',    p:7 },
+];
+
+// 30 escenarios (sin items predeterminados — el jugador decide)
+const ESCENARIOS = [
+  { e:'🌊', t:'La llegada a la isla',   m:'Acabas de tocar tierra. ¿Qué necesitas primero?' },
+  { e:'⛈️', t:'Tormenta nocturna',       m:'Lluvia, viento y truenos. ¡Resguárdate y come bien!' },
+  { e:'☀️', t:'Sol abrasador',           m:'Calor extremo. Hidrátate y protege tu cuerpo.' },
+  { e:'🏞️', t:'Encuentras un río',       m:'Agua dulce cerca. Aprovecha para pescar.' },
+  { e:'🌧️', t:'Lluvia constante',        m:'Todo está mojado. ¡No dejes que se apague el fuego!' },
+  { e:'🪨', t:'Terreno rocoso',          m:'Suelo duro y peligroso. Cuida tus pies.' },
+  { e:'❄️', t:'Mañana fría',             m:'Bajaron las temperaturas. ¡Necesitas calor!' },
+  { e:'🍽️', t:'Hambre extrema',          m:'No has comido en horas. La supervivencia es lo primero.' },
+  { e:'🦟', t:'Plaga de mosquitos',      m:'Insectos por todos lados. Protégete o enfermarás.' },
+  { e:'🌥️', t:'Nubes oscuras',           m:'Algo se acerca. Prepárate para lo peor.' },
+  { e:'🌤️', t:'Tras la tormenta',        m:'Necesitas reponerte. Cuida tu salud.' },
+  { e:'😩', t:'Aburrimiento total',      m:'Llevas días igual. Pero no olvides lo básico.' },
+  { e:'🥥', t:'Encontraste cocos',       m:'Comida disponible. Aprovecha para cocinar.' },
+  { e:'🌕', t:'Luna llena',              m:'Noche brillante y romántica. Sigue siendo una isla peligrosa.' },
+  { e:'😎', t:'Día tranquilo',           m:'Sin emergencias. Disfruta sin descuidar lo esencial.' },
+  { e:'🌊', t:'Marea alta',              m:'El agua sube. Refugio y herramientas son clave.' },
+  { e:'🌑', t:'Aullidos en la noche',    m:'Algo merodea. Necesitas luz y defensa.' },
+  { e:'🤝', t:'Te sientes solo',         m:'La compañía cuesta cara. ¿Vale la pena?' },
+  { e:'🦵', t:'Piernas adoloridas',      m:'Caminaste mucho. Cuida tu cuerpo.' },
+  { e:'🦀', t:'Visita de un cangrejo',   m:'Comida fresca. Pero hay que cocinarla.' },
+  { e:'🚁', t:'Helicóptero a lo lejos',  m:'¡Posible rescate! Necesitas ser visible.' },
+  { e:'🎉', t:'Antojo de fiesta',        m:'Tentación de gastar todo en gusto. ¡Resiste!' },
+  { e:'⚡', t:'Mañana energética',        m:'Te sientes fuerte. Aliméntate bien para mantenerte.' },
+  { e:'🩹', t:'Pies con ampollas',       m:'Necesitas curación y mejor calzado.' },
+  { e:'🌋', t:'Pequeño terremoto',       m:'Emergencia: tu refugio puede caer.' },
+  { e:'🏖️', t:'Día de descanso',         m:'Mereces relajarte... pero sigue cuidándote.' },
+  { e:'🌃', t:'Anochecer rápido',        m:'Oscurece pronto. Calor y luz son urgentes.' },
+  { e:'🍾', t:'Botella en la playa',     m:'¿Mensaje? Necesitas claridad y orientación.' },
+  { e:'🌟', t:'Última noche en la isla', m:'Casi lo logras. Una noche más, sin descuidos.' },
+  { e:'🚢', t:'¡EL RESCATE!',            m:'¡El barco viene! Necesitas señalar y estar listo.' },
+];
+
+/* ============================================
+   ESTADO DEL JUEGO (TORNEO)
+   ============================================ */
+let tournament = {
+  players: [],     // [{name, day, savings, history:[], finished, selected}]
+  currentIdx: 0,
+};
+let state = null;  // pointer to tournament.players[currentIdx]
+
+const PRESUPUESTO = 15;
+const MIN_PLAYERS = 5;
+const MAX_PLAYERS = 10;
+
+function newPlayer(name) {
+  return { name, day: 1, savings: 0, history: [], selected: [], finished: false };
+}
+
+function calcScore(p) {
+  const counts = (p.history || []).reduce((a,h)=>{a[h.veredicto]=(a[h.veredicto]||0)+1;return a;},{});
+  return (p.savings || 0) + (counts.EXCELENTE || 0) * 5 - (counts.CRITICO || 0) * 3;
+}
+
+function rankings() {
+  // Returns players sorted by score descending; finished players ranked first
+  return [...tournament.players]
+    .map((p, idx) => ({ ...p, _idx: idx, score: calcScore(p), counts: (p.history||[]).reduce((a,h)=>{a[h.veredicto]=(a[h.veredicto]||0)+1;return a;},{}) }))
+    .sort((a,b) => {
+      if (a.finished !== b.finished) return a.finished ? -1 : 1;
+      return b.score - a.score;
+    });
+}
+
+/* ============================================
+   STORAGE HELPERS
+   ============================================ */
+async function saveTournament() {
+  try {
+    await window.storage.set('tournament:current', JSON.stringify(tournament), false);
+  } catch(e) { console.warn('save failed:', e); }
+}
+
+async function loadTournament() {
+  try {
+    const r = await window.storage.get('tournament:current', false);
+    if (r && r.value) return JSON.parse(r.value);
+  } catch(e) {}
+  return null;
+}
+
+async function clearTournament() {
+  try { await window.storage.delete('tournament:current', false); } catch(e) {}
+}
+
+/* ============================================
+   AUDIO (Web Audio API)
+   ============================================ */
+let ac = null;
+function audioCtx() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+
+function playNote(freq, when, dur, vol = 0.25, type = 'sine') {
+  const ctx = audioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.value = freq;
+  const t0 = ctx.currentTime + when;
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+function playSuccess() {
+  // Arpegio mayor C-E-G-C
+  playNote(523.25, 0.0, 0.18, 0.22, 'triangle');
+  playNote(659.25, 0.1, 0.18, 0.22, 'triangle');
+  playNote(783.99, 0.2, 0.18, 0.22, 'triangle');
+  playNote(1046.5, 0.3, 0.4,  0.25, 'triangle');
+  // Acorde final
+  playNote(523.25, 0.4, 0.6, 0.18, 'sine');
+  playNote(659.25, 0.4, 0.6, 0.18, 'sine');
+  playNote(783.99, 0.4, 0.6, 0.18, 'sine');
+}
+
+function playError() {
+  // Zumbido descendente disonante
+  const ctx = audioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = 'sawtooth';
+  const t0 = ctx.currentTime;
+  osc.frequency.setValueAtTime(220, t0);
+  osc.frequency.exponentialRampToValueAtTime(80, t0 + 0.5);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(0.18, t0 + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
+  osc.start(t0);
+  osc.stop(t0 + 0.65);
+  // Segunda nota disonante
+  playNote(207, 0.1, 0.5, 0.12, 'square');
+}
+
+function playStable() {
+  // Tono medio neutro
+  playNote(440, 0, 0.15, 0.18, 'sine');
+  playNote(523.25, 0.15, 0.3, 0.18, 'sine');
+}
+
+function playClick() {
+  playNote(880, 0, 0.05, 0.1, 'square');
+}
+
+function playRemove() {
+  playNote(440, 0, 0.05, 0.08, 'square');
+}
+
+/* ============================================
+   LÓGICA DEL VEREDICTO
+   ============================================ */
+function evaluarDia() {
+  const total = state.selected.reduce((s,it)=>s+it.p, 0);
+  const presupuestoHoy = PRESUPUESTO + state.savings;
+  const necesidades = state.selected.filter(it => it.tipo === 'N').length;
+  const deseos = state.selected.filter(it => it.tipo === 'D').length;
+  const sobraHoy = PRESUPUESTO - total; // sobra del día (no tocando ahorro)
+
+  // CRÍTICO: gasto excede presupuesto disponible (se endeudó)
+  if (total > presupuestoHoy) return { v:'CRITICO', reason:'Te endeudaste — gastaste más de lo que tenías.' };
+  // CRÍTICO: no compró nada
+  if (state.selected.length === 0) return { v:'CRITICO', reason:'No compraste nada. Sin recursos no se sobrevive.' };
+  // CRÍTICO: solo deseos, sin necesidades
+  if (necesidades === 0) return { v:'CRITICO', reason:'Solo deseos no te mantienen vivo. ¡Necesitas lo esencial!' };
+  // CRÍTICO: gasto excede el día (usa ahorro pero se queda con menos de antes)
+  if (total > PRESUPUESTO) {
+    const usadoDeAhorro = total - PRESUPUESTO;
+    // Si usó ahorro Y compró deseos > necesidades, es crítico
+    if (deseos > necesidades) return { v:'CRITICO', reason:`Usaste $${usadoDeAhorro} de tu ahorro en más deseos que necesidades.` };
+    // Si usó ahorro pero todo necesidades, es estable
+    return { v:'ESTABLE', reason:`Usaste $${usadoDeAhorro} de tu ahorro, pero todo en supervivencia.` };
+  }
+
+  // EXCELENTE: tiene 2+ necesidades y sobra mucho dinero
+  if (necesidades >= 2 && sobraHoy >= 3) return { v:'EXCELENTE', reason:`¡Cubriste lo esencial y ahorraste $${sobraHoy}!` };
+  // EXCELENTE: 1 necesidad y sobra mucho
+  if (necesidades >= 1 && sobraHoy >= 5) return { v:'EXCELENTE', reason:`Compraste lo necesario y te sobraron $${sobraHoy}.` };
+  // ESTABLE: cubrió necesidades pero ahorró poco
+  return { v:'ESTABLE', reason:`Sobreviviste el día. ${sobraHoy === 0 ? 'Justo lo justo, sin sobras.' : 'Te sobran $' + sobraHoy + '.'}` };
+}
+
+/* ============================================
+   RENDERIZADO
+   ============================================ */
+function renderItems() {
+  const needs = document.getElementById('needs-grid');
+  const wants = document.getElementById('wants-grid');
+  needs.innerHTML = '';
+  wants.innerHTML = '';
+
+  const presupuestoHoy = PRESUPUESTO + state.savings;
+  const gastado = state.selected.reduce((s,it)=>s+it.p, 0);
+  const restante = presupuestoHoy - gastado;
+
+  NECESIDADES.forEach((it, idx) => {
+    const sel = state.selected.some(s => s.tipo==='N' && s.idx===idx);
+    const noAlcanza = !sel && it.p > restante;
+    const tile = document.createElement('div');
+    tile.className = 'item-tile' + (sel?' selected':'') + (noAlcanza?' disabled':'');
+    tile.innerHTML = `
+      <div class="item-emoji">${it.e}</div>
+      <div class="item-name">${it.n}</div>
+      <div class="item-price">$${it.p}</div>`;
+    tile.onclick = () => toggleItem('N', idx);
+    needs.appendChild(tile);
+  });
+
+  DESEOS.forEach((it, idx) => {
+    const sel = state.selected.some(s => s.tipo==='D' && s.idx===idx);
+    const noAlcanza = !sel && it.p > restante;
+    const tile = document.createElement('div');
+    tile.className = 'item-tile' + (sel?' selected':'') + (noAlcanza?' disabled':'');
+    tile.innerHTML = `
+      <div class="item-emoji">${it.e}</div>
+      <div class="item-name">${it.n}</div>
+      <div class="item-price">$${it.p}</div>`;
+    tile.onclick = () => toggleItem('D', idx);
+    wants.appendChild(tile);
+  });
+}
+
+function renderWallet() {
+  const presupuestoHoy = PRESUPUESTO + state.savings;
+  const gastado = state.selected.reduce((s,it)=>s+it.p, 0);
+  const restante = presupuestoHoy - gastado;
+
+  document.getElementById('budget-today').textContent = PRESUPUESTO;
+  document.getElementById('prev-savings').textContent = state.savings;
+  document.getElementById('spent').textContent = gastado;
+  document.getElementById('remaining').textContent = restante;
+
+  const total = document.getElementById('wallet-total');
+  total.classList.toggle('over', restante < 0);
+
+  // Backpack
+  const bp = document.getElementById('backpack-content');
+  if (state.selected.length === 0) {
+    bp.innerHTML = '<div class="backpack-empty">Aún no has comprado nada.<br>¡Toca un item para añadirlo!</div>';
+  } else {
+    bp.innerHTML = '<div class="backpack-list">' + state.selected.map((it,i) => `
+      <div class="backpack-item ${it.tipo}">
+        <span class="e">${it.e}</span>
+        <span class="n">${it.n}</span>
+        <span class="p">$${it.p}</span>
+        <button class="x" data-i="${i}" title="Quitar">×</button>
+      </div>`).join('') + '</div>';
+    bp.querySelectorAll('.x').forEach(btn => {
+      btn.onclick = () => {
+        const i = parseInt(btn.dataset.i);
+        state.selected.splice(i, 1);
+        playRemove();
+        render();
+      };
+    });
+  }
+
+  // End-day btn estado
+  const btn = document.getElementById('end-day-btn');
+  btn.disabled = false;
+  btn.textContent = 'TERMINAR DÍA';
+}
+
+function renderProgress() {
+  const track = document.getElementById('progress-track');
+  track.innerHTML = '';
+  for (let i = 1; i <= 30; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'progress-cell';
+    const past = state.history.find(h => h.day === i);
+    if (past) {
+      const map = { EXCELENTE:'exc', ESTABLE:'est', CRITICO:'cri' };
+      cell.classList.add(map[past.veredicto]);
+    }
+    if (i === state.day && state.day <= 30) cell.classList.add('current');
+    cell.textContent = i;
+    track.appendChild(cell);
+  }
+}
+
+function renderHeader() {
+  document.getElementById('day-num').textContent = state.day;
+  document.getElementById('day-badge').textContent = state.day;
+  document.getElementById('display-name').textContent = state.name;
+  document.getElementById('savings').textContent = state.savings;
+
+  // Strip de torneo
+  document.getElementById('ts-name').textContent = state.name;
+  document.getElementById('ts-pidx').textContent = tournament.currentIdx + 1;
+  document.getElementById('ts-ptot').textContent = tournament.players.length;
+  const ranked = rankings();
+  const myRank = ranked.findIndex(p => p._idx === tournament.currentIdx) + 1;
+  document.getElementById('ts-rank').textContent = '#' + myRank;
+}
+
+function renderScenario() {
+  const s = ESCENARIOS[state.day - 1];
+  document.getElementById('scen-emoji').textContent = s.e;
+  document.getElementById('scen-title').textContent = s.t;
+  document.getElementById('scen-msg').textContent = s.m;
+}
+
+function render() {
+  renderHeader();
+  renderProgress();
+  renderScenario();
+  renderItems();
+  renderWallet();
+}
+
+/* ============================================
+   ACCIONES
+   ============================================ */
+function toggleItem(tipo, idx) {
+  const cat = tipo === 'N' ? NECESIDADES : DESEOS;
+  const it = cat[idx];
+  const existing = state.selected.findIndex(s => s.tipo===tipo && s.idx===idx);
+  if (existing >= 0) {
+    state.selected.splice(existing, 1);
+    playRemove();
+  } else {
+    const presupuestoHoy = PRESUPUESTO + state.savings;
+    const gastado = state.selected.reduce((s,x)=>s+x.p, 0);
+    if (gastado + it.p > presupuestoHoy) {
+      // No alcanza — shake billetera
+      const w = document.getElementById('wallet');
+      w.classList.add('shake');
+      setTimeout(()=>w.classList.remove('shake'), 400);
+      showToast('No te alcanza para esto');
+      return;
+    }
+    state.selected.push({ tipo, idx, e:it.e, n:it.n, p:it.p });
+    playClick();
+  }
+  render();
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.classList.add('fade'), 1800);
+  setTimeout(()=>t.remove(), 2200);
+}
+
+function endDay() {
+  const result = evaluarDia();
+  const total = state.selected.reduce((s,it)=>s+it.p, 0);
+  const necesidades = state.selected.filter(it=>it.tipo==='N').length;
+  const sobraHoy = PRESUPUESTO - total;
+
+  // Actualizar ahorro: sobra positiva se acumula, gasto excedente se descuenta del ahorro
+  state.savings = Math.max(0, state.savings + sobraHoy);
+
+  // Guardar en historial
+  state.history.push({
+    day: state.day,
+    veredicto: result.v,
+    gastado: total,
+    items: state.selected.map(s => ({...s})),
+    msg: result.reason,
+  });
+
+  // Mostrar modal
+  showResultModal(result.v, result.reason, total, necesidades, sobraHoy);
+
+  // Sonido + efectos
+  if (result.v === 'EXCELENTE') {
+    playSuccess();
+    spawnConfetti();
+  } else if (result.v === 'CRITICO') {
+    playError();
+    flashCriticX();
+    document.body.classList.add('shake-screen');
+    setTimeout(()=>document.body.classList.remove('shake-screen'), 400);
+  } else {
+    playStable();
+  }
+
+  saveTournament();
+}
+
+function showResultModal(v, msg, gastado, needs, sobra) {
+  const map = {
+    EXCELENTE: { ico:'🎉', t:'¡EXCELENTE!', cls:'exc' },
+    ESTABLE:   { ico:'⚖️', t:'ESTABLE',     cls:'est' },
+    CRITICO:   { ico:'❌', t:'¡CRÍTICO!',   cls:'cri' },
+  };
+  const m = map[v];
+  const icon = document.getElementById('modal-icon');
+  icon.className = 'modal-icon ' + m.cls;
+  icon.textContent = m.ico;
+  const title = document.getElementById('modal-title');
+  title.className = 'modal-title bowlby ' + m.cls;
+  title.textContent = m.t;
+  document.getElementById('modal-eyebrow').textContent = `Resultado del día ${state.day}`;
+  document.getElementById('ms-spent').textContent = '$' + gastado;
+  document.getElementById('ms-needs').textContent = needs;
+  const saved = document.getElementById('ms-saved');
+  saved.textContent = (sobra >= 0 ? '$' : '−$') + Math.abs(sobra);
+  saved.className = 'val ' + (sobra > 0 ? 'gain' : (sobra < 0 ? 'loss' : ''));
+  document.getElementById('modal-msg').textContent = msg;
+
+  const nextBtn = document.getElementById('modal-next');
+  nextBtn.textContent = state.day >= 30 ? 'Ver resultado final →' : 'Día siguiente →';
+
+  document.getElementById('result-modal').classList.remove('hidden');
+}
+
+function nextDay() {
+  document.getElementById('result-modal').classList.add('hidden');
+  state.selected = [];
+  if (state.day >= 30) {
+    // Este jugador terminó su reto
+    state.finished = true;
+    saveTournament();
+    showPlayerFinishedTransition();
+  } else {
+    state.day++;
+    saveTournament();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showPlayerFinishedTransition() {
+  // Mensaje breve y volver al lobby de torneo (o al podio si todos terminaron)
+  const allDone = tournament.players.every(p => p.finished);
+  document.getElementById('game-screen').classList.add('hidden');
+  if (allDone) {
+    showPodium();
+  } else {
+    // Avanzar al siguiente jugador no terminado
+    const nextIdx = tournament.players.findIndex(p => !p.finished);
+    tournament.currentIdx = nextIdx >= 0 ? nextIdx : tournament.currentIdx;
+    state = tournament.players[tournament.currentIdx];
+    saveTournament();
+    showTournamentLobby();
+  }
+}
+
+/* ============================================
+   EFECTOS VISUALES
+   ============================================ */
+function spawnConfetti() {
+  const cont = document.createElement('div');
+  cont.className = 'confetti';
+  document.body.appendChild(cont);
+  const colors = ['#16A34A','#FBBF24','#EF4444','#0EA5E9','#F97316','#86EFAC'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (2 + Math.random() * 2) + 's';
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    cont.appendChild(p);
+  }
+  setTimeout(()=>cont.remove(), 4500);
+}
+
+function flashCriticX() {
+  const ov = document.createElement('div');
+  ov.className = 'crit-x-overlay';
+  document.body.appendChild(ov);
+  setTimeout(()=>ov.remove(), 700);
+}
+
+/* ============================================
+   PANTALLA DE SETUP DE JUGADORES
+   ============================================ */
+let setupNames = [];
+
+function renderSetup() {
+  const cont = document.getElementById('player-rows');
+  cont.innerHTML = '';
+  setupNames.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    row.innerHTML = `
+      <div class="player-num">${i+1}</div>
+      <input type="text" placeholder="Jugador ${i+1}" value="${escapeAttr(name)}" maxlength="20" data-i="${i}">
+      <button class="remove" data-i="${i}" ${setupNames.length <= 1 ? 'disabled' : ''}>×</button>`;
+    cont.appendChild(row);
+  });
+  cont.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = parseInt(e.target.dataset.i);
+      setupNames[i] = e.target.value;
+      updateSetupCounter();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && setupNames.length < MAX_PLAYERS) {
+        addPlayerRow();
+      }
+    });
+  });
+  cont.querySelectorAll('.remove').forEach(btn => {
+    btn.onclick = () => {
+      const i = parseInt(btn.dataset.i);
+      setupNames.splice(i, 1);
+      renderSetup();
+      updateSetupCounter();
+    };
+  });
+  document.getElementById('add-player-btn').disabled = setupNames.length >= MAX_PLAYERS;
+  updateSetupCounter();
+}
+
+function updateSetupCounter() {
+  const valid = setupNames.filter(n => n.trim().length > 0).length;
+  const counter = document.getElementById('setup-counter');
+  const startBtn = document.getElementById('start-tour-btn');
+  if (valid >= MIN_PLAYERS) {
+    counter.classList.remove('warn');
+    counter.innerHTML = `Jugadores: <b>${valid}</b> / ${MIN_PLAYERS} mínimo · ¡Listo! 🎉`;
+    startBtn.disabled = false;
+    startBtn.style.opacity = '';
+    startBtn.style.cursor = '';
+  } else {
+    counter.classList.add('warn');
+    counter.innerHTML = `Jugadores: <b>${valid}</b> / ${MIN_PLAYERS} mínimo · faltan ${MIN_PLAYERS - valid}`;
+    startBtn.disabled = true;
+    startBtn.style.opacity = '0.5';
+    startBtn.style.cursor = 'not-allowed';
+  }
+}
+
+function addPlayerRow() {
+  if (setupNames.length >= MAX_PLAYERS) return;
+  setupNames.push('');
+  renderSetup();
+  // Focus en el nuevo input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('#player-rows input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }, 50);
+}
+
+function showSetupScreen() {
+  document.getElementById('welcome-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  if (setupNames.length === 0) {
+    setupNames = ['', '', '', '', ''];
+  }
+  renderSetup();
+}
+
+/* ============================================
+   PANTALLA DE TORNEO (LOBBY)
+   ============================================ */
+function showTournamentLobby() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('podium-screen').classList.add('hidden');
+  document.getElementById('tournament-screen').classList.remove('hidden');
+  renderTournamentLobby();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderTournamentLobby() {
+  const ranked = rankings();
+  const nextPlayer = tournament.players[tournament.currentIdx];
+
+  // Bloque "siguiente turno"
+  const nextBlock = document.getElementById('next-up-block');
+  if (nextPlayer && !nextPlayer.finished) {
+    const dayLbl = nextPlayer.day === 1 ? 'comienza su reto' : `continúa en el día ${nextPlayer.day}`;
+    nextBlock.innerHTML = `
+      <div class="next-up">
+        <div class="next-up-lbl">SIGUIENTE TURNO</div>
+        <div class="next-up-name bowlby">${escapeHtml(nextPlayer.name)}</div>
+        <div style="font-size:13px;opacity:0.95;margin-bottom:10px;">${dayLbl}</div>
+        <button class="next-up-btn" id="play-turn-btn">▶ JUGAR TURNO</button>
+      </div>`;
+    document.getElementById('play-turn-btn').onclick = startCurrentPlayerTurn;
+  } else {
+    nextBlock.innerHTML = '';
+  }
+
+  // Roster con ranking actual
+  const roster = document.getElementById('tour-roster');
+  roster.innerHTML = ranked.map((p, rank) => {
+    const isNext = p._idx === tournament.currentIdx && !p.finished;
+    const cls = p.finished ? 'done' : (isNext ? 'next' : 'pending');
+    const counts = p.counts;
+    const rankIcon = ['🥇','🥈','🥉'][rank] || `#${rank+1}`;
+    const playedDays = (p.history || []).length;
+    const status = p.finished
+      ? `<span class="progress">✓ Terminó · ${playedDays} días</span>`
+      : (isNext ? `<span class="progress">⏳ Su turno · día ${p.day}/30</span>` : `<span class="progress">⏸ Pendiente · día ${p.day}/30</span>`);
+    const veredictosHtml = playedDays > 0 ? `
+      <div class="veredictos">
+        <span style="background:#DCFCE7;color:#15803D;">🎉${counts.EXCELENTE||0}</span>
+        <span style="background:#FEF3C7;color:#92400E;">⚖️${counts.ESTABLE||0}</span>
+        <span style="background:#FEE2E2;color:#B91C1C;">❌${counts.CRITICO||0}</span>
+      </div>` : '';
+    const scoreHtml = p.finished
+      ? `<div class="score">${p.score}<div style="font-size:10px;opacity:0.7;font-weight:800;">PTS</div></div>`
+      : (playedDays > 0 ? `<div class="score">${p.score}<div style="font-size:10px;opacity:0.7;font-weight:800;">PTS</div></div>` : `<div class="pending-lbl">Sin jugar</div>`);
+    return `
+      <div class="tour-row ${cls}">
+        <div class="rank">${rankIcon}</div>
+        <div>
+          <div class="who">${escapeHtml(p.name)}</div>
+          ${status}
+        </div>
+        ${veredictosHtml}
+        ${scoreHtml}
+      </div>`;
+  }).join('');
+}
+
+function startCurrentPlayerTurn() {
+  state = tournament.players[tournament.currentIdx];
+  document.getElementById('tournament-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  audioCtx();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================
+   PANTALLA DE PODIO FINAL
+   ============================================ */
+function showPodium() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('tournament-screen').classList.add('hidden');
+  document.getElementById('podium-screen').classList.remove('hidden');
+
+  const ranked = rankings();
+  const winner = ranked[0];
+  document.getElementById('podium-winner-name').textContent = winner.name;
+
+  // Stage: 2nd · 1st · 3rd
+  const stage = document.getElementById('podium-stage');
+  const positions = [
+    { p: ranked[1], cls: 'silver',  medal: '🥈', lbl: '2do' },
+    { p: ranked[0], cls: 'gold',    medal: '🥇', lbl: 'CAMPEÓN' },
+    { p: ranked[2], cls: 'bronze',  medal: '🥉', lbl: '3ro' },
+  ];
+  stage.innerHTML = positions.map(pos => pos.p ? `
+    <div class="podium-step ${pos.cls}">
+      <div class="podium-medal">${pos.medal}</div>
+      <div class="who">${escapeHtml(pos.p.name)}</div>
+      <div class="pts"><span>${pos.p.score}</span> pts</div>
+    </div>` : `<div class="podium-step ${pos.cls}" style="opacity:0.3;"><div class="podium-medal">—</div></div>`).join('');
+
+  // Resto (4to en adelante)
+  const restEl = document.getElementById('podium-rest');
+  const rest = ranked.slice(3);
+  if (rest.length === 0) {
+    restEl.style.display = 'none';
+  } else {
+    restEl.style.display = '';
+    restEl.innerHTML = `
+      <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.6);font-weight:800;margin-bottom:8px;text-align:center;">Resto del ranking</div>
+      ${rest.map((p, i) => `
+        <div class="podium-rest-row">
+          <div class="r">#${i+4}</div>
+          <div class="n">${escapeHtml(p.name)}</div>
+          <div class="s">${p.score} pts</div>
+        </div>`).join('')}`;
+  }
+
+  // Fanfare + fireworks
+  playFanfare();
+  setTimeout(() => spawnFireworks(), 400);
+  setTimeout(() => spawnConfetti(), 800);
+}
+
+/* ============================================
+   FANFARE PARA EL PODIO
+   ============================================ */
+function playFanfare() {
+  // Fanfare estilo "victory"
+  const ctx = audioCtx();
+  const seq = [
+    [523.25, 0.0, 0.15],   // C
+    [659.25, 0.15, 0.15],  // E
+    [783.99, 0.3, 0.15],   // G
+    [1046.5, 0.45, 0.5],   // C alta sostenida
+  ];
+  seq.forEach(([f, t, d]) => playNote(f, t, d, 0.28, 'triangle'));
+  // Acorde sostenido al final
+  playNote(523.25, 0.95, 0.8, 0.18, 'sine');
+  playNote(659.25, 0.95, 0.8, 0.18, 'sine');
+  playNote(783.99, 0.95, 0.8, 0.18, 'sine');
+  playNote(1046.5, 0.95, 0.8, 0.18, 'sine');
+}
+
+function spawnFireworks() {
+  const colors = ['#FBBF24','#16A34A','#EF4444','#0EA5E9','#F97316','#86EFAC','#FCD34D'];
+  for (let burst = 0; burst < 4; burst++) {
+    setTimeout(() => {
+      const cx = 30 + Math.random() * 40; // % from left
+      const cy = 20 + Math.random() * 30;
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24;
+        const dist = 80 + Math.random() * 60;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+        const fw = document.createElement('div');
+        fw.className = 'firework';
+        fw.style.left = cx + 'vw';
+        fw.style.top = cy + 'vh';
+        fw.style.background = colors[Math.floor(Math.random()*colors.length)];
+        fw.style.boxShadow = '0 0 8px ' + fw.style.background;
+        fw.style.transition = 'transform 0.9s ease-out, opacity 0.9s ease-out';
+        document.body.appendChild(fw);
+        requestAnimationFrame(() => {
+          fw.style.transform = `translate(${dx}px, ${dy}px) scale(0.5)`;
+          fw.style.opacity = '0';
+        });
+        setTimeout(() => fw.remove(), 1000);
+      }
+    }, burst * 350);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/* ============================================
+   FLUJO DE INICIO
+   ============================================ */
+async function init() {
+  const saved = await loadTournament();
+  if (saved && saved.players && saved.players.length >= MIN_PLAYERS) {
+    const allDone = saved.players.every(p => p.finished);
+    document.getElementById('continue-tour-btn').style.display = '';
+    document.getElementById('continue-tour-btn').textContent = allDone
+      ? '👁 Ver podio del torneo anterior'
+      : `↻ Continuar torneo (${saved.players.filter(p=>!p.finished).length} jugadores pendientes)`;
+  }
+}
+
+document.getElementById('new-tour-btn').onclick = async () => {
+  // Si hay torneo guardado, advertir
+  const saved = await loadTournament();
+  if (saved && saved.players && saved.players.length > 0) {
+    const allDone = saved.players.every(p => p.finished);
+    if (!allDone) {
+      if (!confirm('Hay un torneo en curso. ¿Iniciar uno nuevo borrando el anterior?')) return;
+    }
+    await clearTournament();
+  }
+  setupNames = ['', '', '', '', ''];
+  showSetupScreen();
+};
+
+document.getElementById('continue-tour-btn').onclick = async () => {
+  const saved = await loadTournament();
+  if (!saved) return;
+  tournament = saved;
+  const allDone = tournament.players.every(p => p.finished);
+  document.getElementById('welcome-screen').classList.add('hidden');
+  if (allDone) {
+    showPodium();
+  } else {
+    // Set currentIdx al primer jugador pendiente
+    const nextIdx = tournament.players.findIndex(p => !p.finished);
+    if (nextIdx >= 0) tournament.currentIdx = nextIdx;
+    state = tournament.players[tournament.currentIdx];
+    showTournamentLobby();
+  }
+};
+
+document.getElementById('back-to-welcome').onclick = () => {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('welcome-screen').classList.remove('hidden');
+};
+
+document.getElementById('add-player-btn').onclick = () => addPlayerRow();
+
+document.getElementById('start-tour-btn').onclick = async () => {
+  const valid = setupNames.map(n => n.trim()).filter(n => n.length > 0);
+  if (valid.length < MIN_PLAYERS) return;
+
+  // Verificar nombres únicos
+  const seen = new Set();
+  for (const n of valid) {
+    const k = n.toLowerCase();
+    if (seen.has(k)) {
+      showToast('Hay nombres duplicados — usa nombres únicos');
+      return;
+    }
+    seen.add(k);
+  }
+
+  // Crear el torneo
+  tournament = {
+    players: valid.map(name => newPlayer(name)),
+    currentIdx: 0,
+  };
+  state = tournament.players[0];
+  await saveTournament();
+
+  audioCtx();
+  document.getElementById('setup-screen').classList.add('hidden');
+  showTournamentLobby();
+};
+
+document.getElementById('end-day-btn').onclick = endDay;
+document.getElementById('modal-next').onclick = nextDay;
+
+document.getElementById('new-tour-restart').onclick = async () => {
+  if (!confirm('¿Empezar un nuevo torneo? El podio actual se borrará.')) return;
+  await clearTournament();
+  tournament = { players: [], currentIdx: 0 };
+  state = null;
+  setupNames = ['', '', '', '', ''];
+  document.getElementById('podium-screen').classList.add('hidden');
+  document.getElementById('welcome-screen').classList.remove('hidden');
+  document.getElementById('continue-tour-btn').style.display = 'none';
+};
+
+init();
+</script>
+</body>
+</html>
